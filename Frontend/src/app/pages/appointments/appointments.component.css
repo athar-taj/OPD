@@ -1,0 +1,46 @@
+.page-header {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;
+}
+.page-title { font-size: 1.75rem; font-weight: 700; color: #f1f5f9; margin: 0; }
+.page-subtitle { color: #64748b; margin: 0.2rem 0 0; font-size: 0.9rem; }
+.header-actions { display: flex; gap: 0.75rem; }
+
+.section-label {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-size: 0.9rem; font-weight: 600; color: #94a3b8;
+  margin-bottom: 1.2rem; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dot-blue { background: #3b82f6; box-shadow: 0 0 6px #3b82f6; }
+.count-badge {
+  background: #1e293b; color: #60a5fa; border: 1px solid #1e40af44;
+  padding: 0.1rem 0.6rem; border-radius: 20px; font-size: 0.8rem;
+}
+
+.appt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+
+.appt-card {
+  background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+  padding: 1.25rem; transition: transform 0.2s, box-shadow 0.2s;
+}
+.appt-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+.appt-card.status-completed { border-color: #065f4644; background: #0f2318; }
+.appt-card.status-cancelled { border-color: #7f1d1d44; background: #1a0a0a; opacity: 0.7; }
+
+.appt-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; }
+.patient-chip { font-weight: 700; color: #e2e8f0; font-size: 1rem; }
+
+.status-badge { padding: 0.2rem 0.7rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+.status-scheduled { background: #1e40af22; color: #60a5fa; border: 1px solid #3b82f644; }
+.status-completed { background: #065f4622; color: #34d399; border: 1px solid #10b98144; }
+.status-cancelled { background: #7f1d1d22; color: #f87171; border: 1px solid #ef444444; }
+
+.appt-doctor, .appt-time, .appt-phone {
+  color: #94a3b8; font-size: 0.88rem; margin-bottom: 0.4rem;
+}
+.appt-actions { margin-top: 0.8rem; }
+
+.empty-card {
+  grid-column: 1/-1; text-align: center; color: #475569;
+  padding: 3rem; background: #1e293b; border: 1px dashed #334155; border-radius: 12px;
+}

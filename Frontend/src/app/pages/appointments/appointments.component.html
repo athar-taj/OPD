@@ -1,0 +1,79 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Appointment Booking</h1>
+    <p class="page-subtitle">Schedule and manage appointments</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn" [ngClass]="todayOnly ? 'btn-secondary' : 'btn-ghost'" id="btn-toggle-view" (click)="toggleView()">
+      {{ todayOnly ? '📅 All Appointments' : '🗓️ Today Only' }}
+    </button>
+    <button class="btn btn-primary" id="btn-book-appointment" (click)="openBook()">+ Book Appointment</button>
+  </div>
+</div>
+
+<div class="alert alert-success" *ngIf="success">{{ success }}</div>
+<div class="alert alert-error" *ngIf="error">{{ error }}</div>
+
+<div class="section-label">
+  <span class="dot dot-blue"></span>
+  {{ todayOnly ? "Today's Appointments" : "All Appointments" }}
+  <span class="count-badge">{{ appointments.length }}</span>
+</div>
+
+<!-- Booking Modal -->
+<div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ editingId ? 'Edit Appointment' : 'Book Appointment' }}</h2>
+      <button class="btn-icon" (click)="closeForm()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Patient *</label>
+        <select id="select-appt-patient" class="input" [(ngModel)]="form.patientId" [disabled]="!!editingId">
+          <option [value]="0" disabled>Select a patient</option>
+          <option *ngFor="let p of patients" [value]="p.id">{{ p.name }} — {{ p.phone }}</option>
+        </select>
+        <div class="error-text" *ngIf="fieldErrors['patientId']">{{ fieldErrors['patientId'] }}</div>
+      </div>
+      <div class="form-group">
+        <label>Doctor *</label>
+        <select id="select-appt-doctor" class="input" [(ngModel)]="form.doctorId">
+          <option value="" disabled>Select a doctor</option>
+          <option *ngFor="let d of doctors" [value]="d.id">{{ d.name }}</option>
+        </select>
+        <div class="error-text" *ngIf="fieldErrors['doctorId']">{{ fieldErrors['doctorId'] }}</div>
+      </div>
+      <div class="form-group">
+        <label>Date & Time *</label>
+        <input id="input-appt-datetime" type="datetime-local" class="input" [(ngModel)]="form.appointmentDateTime" />
+        <div class="error-text" *ngIf="fieldErrors['appointmentDateTime']">{{ fieldErrors['appointmentDateTime'] }}</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" (click)="closeForm()">Cancel</button>
+        <button class="btn btn-primary" id="btn-confirm-book" (click)="book()" [disabled]="!isFormValid">{{ editingId ? 'Update' : 'Book' }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Appointment Cards -->
+<div class="loading-spinner" *ngIf="loading">Loading...</div>
+<div class="appt-grid" *ngIf="!loading">
+  <div class="appt-card" *ngFor="let a of appointments" [ngClass]="'status-' + a.status.toLowerCase()">
+    <div class="appt-card-header">
+      <span class="patient-chip">{{ a.patient.name }}</span>
+      <span class="status-badge status-{{ a.status.toLowerCase() }}">{{ a.status }}</span>
+    </div>
+    <div class="appt-doctor">👨‍⚕️ {{ a.doctor?.name }}</div>
+    <div class="appt-time">🕐 {{ formatDateTime(a.appointmentDateTime) }}</div>
+    <div class="appt-phone">📱 {{ a.patient.phone }}</div>
+    <div class="appt-actions" *ngIf="a.status === 'SCHEDULED'">
+      <button class="btn btn-sm btn-secondary" style="margin-right: 10px;" (click)="openEdit(a)">Edit</button>
+      <button class="btn btn-sm btn-danger" (click)="cancel(a.id!)">Cancel</button>
+    </div>
+  </div>
+  <div class="empty-card" *ngIf="appointments.length === 0">
+    No appointments found. Book one!
+  </div>
+</div>

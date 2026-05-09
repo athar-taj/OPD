@@ -1,0 +1,64 @@
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <h2>Consultants (Doctors)</h2>
+    <button class="btn btn-primary" (click)="openAdd()">+ Add Doctor</button>
+  </div>
+
+  <div *ngIf="loading" class="loading-spinner">Loading consultants...</div>
+
+  <table class="table" *ngIf="!loading && doctors.length > 0">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Mobile</th>
+        <th>Specialty</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let doc of doctors">
+        <td>#{{doc.id}}</td>
+        <td style="font-weight: 600; color: var(--text-primary)">{{doc.name}}</td>
+        <td>{{doc.mobile}}</td>
+        <td>{{doc.specialty || 'General'}}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="empty-state" *ngIf="!loading && doctors.length === 0">
+    <p>No consultants found.</p>
+  </div>
+</div>
+
+<div *ngIf="error" class="alert alert-error">{{ error }}</div>
+<div *ngIf="success" class="alert alert-success">{{ success }}</div>
+
+<!-- Add Modal -->
+<div class="modal-overlay" *ngIf="showForm">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Add Consultant</h2>
+      <button class="btn-icon" (click)="closeForm()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Name</label>
+        <input class="input" [(ngModel)]="form.name" placeholder="Full Name" [ngStyle]="{'border-color': fieldErrors['name'] ? 'var(--accent-red)' : ''}">
+        <div class="error-text" *ngIf="fieldErrors['name']">{{fieldErrors['name']}}</div>
+      </div>
+      <div class="form-group">
+        <label>Mobile Number (10 Digits)</label>
+        <input class="input" [(ngModel)]="form.mobile" placeholder="E.g. 9876543210" maxlength="10" minlength="10" [ngStyle]="{'border-color': fieldErrors['mobile'] ? 'var(--accent-red)' : ''}">
+        <div class="error-text" *ngIf="fieldErrors['mobile']">{{fieldErrors['mobile']}}</div>
+      </div>
+      <div class="form-group">
+        <label>Specialty</label>
+        <input class="input" [(ngModel)]="form.specialty" placeholder="E.g. Cardiologist">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" (click)="closeForm()">Cancel</button>
+      <button class="btn btn-primary" (click)="submit()" [disabled]="!form.name || !form.mobile">Save</button>
+    </div>
+  </div>
+</div>

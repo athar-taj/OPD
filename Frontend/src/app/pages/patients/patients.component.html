@@ -1,0 +1,140 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Patient Registration</h1>
+    <p class="page-subtitle">Manage patient records</p>
+  </div>
+  <button class="btn btn-primary" id="btn-add-patient" (click)="openAdd()">+ Add Patient</button>
+</div>
+
+<!-- Alerts -->
+<div class="alert alert-success" *ngIf="success">{{ success }}</div>
+<div class="alert alert-error" *ngIf="error">{{ error }}</div>
+
+<!-- Search Bar -->
+<div class="search-bar">
+  <input
+    id="input-search-patient"
+    type="text"
+    class="input"
+    placeholder="Search by name or phone..."
+    [(ngModel)]="searchQuery"
+    (keyup.enter)="onSearch()"
+  />
+  <button class="btn btn-secondary" (click)="onSearch()">Search</button>
+  <button class="btn btn-ghost" (click)="clearSearch()" *ngIf="searchQuery">Clear</button>
+</div>
+
+<!-- Patient Form Modal -->
+<div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ editingId ? 'Edit Patient' : 'Register Patient' }}</h2>
+      <button class="btn-icon" (click)="closeForm()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input id="input-patient-name" type="text" class="input" [(ngModel)]="form.name" placeholder="Enter full name" />
+        <div class="error-text" *ngIf="nameError || fieldErrors['name']">{{ nameError || fieldErrors['name'] }}</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex: 1;">
+          <label>Gender *</label>
+          <select id="select-patient-gender" class="input" [(ngModel)]="form.gender">
+            <option *ngFor="let g of genders" [value]="g">{{ g }}</option>
+          </select>
+          <div class="error-text" *ngIf="fieldErrors['gender']">{{ fieldErrors['gender'] }}</div>
+        </div>
+        <div class="form-group" style="flex: 1;">
+          <label>Blood Group</label>
+          <select id="select-blood" class="input" [(ngModel)]="form.bloodGroup">
+            <option [value]="undefined">Unknown</option>
+            <option value="A_POS">A+</option>
+            <option value="A_NEG">A-</option>
+            <option value="B_POS">B+</option>
+            <option value="B_NEG">B-</option>
+            <option value="O_POS">O+</option>
+            <option value="O_NEG">O-</option>
+            <option value="AB_POS">AB+</option>
+            <option value="AB_NEG">AB-</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Age *</label>
+          <div style="display: flex; gap: 0.5rem;">
+            <input id="input-patient-age" type="number" class="input" [(ngModel)]="form.age" placeholder="Age" min="0" max="150" />
+            <select id="select-patient-age-unit" class="input" [(ngModel)]="form.ageUnit" style="flex: 0 0 100px;">
+              <option *ngFor="let u of ageUnits" [value]="u">{{ u }}</option>
+            </select>
+          </div>
+          <div class="error-text" *ngIf="ageError || fieldErrors['age']">{{ ageError || fieldErrors['age'] }}</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Phone Number *</label>
+        <input id="input-patient-phone" type="tel" class="input" [(ngModel)]="form.phone" placeholder="10-digit phone" maxlength="10" minlength="10" />
+        <div class="error-text" *ngIf="phoneError || fieldErrors['phone']">{{ phoneError || fieldErrors['phone'] }}</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" (click)="closeForm()">Cancel</button>
+        <button class="btn btn-primary" id="btn-submit-patient" (click)="submit()" [disabled]="!isFormValid">
+          {{ editingId ? 'Update' : 'Register' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Patient Table -->
+<div class="card">
+  <div class="loading-spinner" *ngIf="loading">Loading...</div>
+  <table class="table" *ngIf="!loading">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Gender</th>
+        <th>Blood</th>
+        <th>Age</th>
+        <th>Phone</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let p of patients; let i = index">
+        <td>{{ i + 1 }}</td>
+        <td><span class="patient-name">{{ p.name }}</span></td>
+        <td>
+          <span class="badge" [ngClass]="'badge-' + p.gender.toLowerCase()">{{ p.gender }}</span>
+        </td>
+        <td>{{p.bloodGroup?.replace('_POS', '+')?.replace('_NEG', '-') || '-'}}</td>
+        <td>{{ p.age }} {{ p.ageUnit || 'Years' }}</td>
+        <td>{{ p.phone }}</td>
+        <td class="actions">
+          <button class="btn btn-sm btn-secondary" (click)="openEdit(p)">Edit</button>
+          <button class="btn btn-sm btn-danger" (click)="promptDelete(p.id!)">Delete</button>
+        </td>
+      </tr>
+      <tr *ngIf="patients.length === 0">
+        <td colspan="6" class="empty-state">No patients found. Register one!</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" *ngIf="deleteConfirmId" (click)="cancelDelete()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Confirm Delete</h2>
+      <button class="btn-icon" (click)="cancelDelete()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom: 1.5rem; color: var(--text-secondary);">Are you sure you want to delete this patient? This will also delete all their appointments and consultations permanently.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" (click)="cancelDelete()">Cancel</button>
+        <button class="btn btn-danger" (click)="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
